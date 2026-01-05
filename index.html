@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hero Section Analyzer</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-slate-100 min-h-screen font-sans">
+<div class="max-w-7xl mx-auto py-8 px-6">
+
+<!-- ================= HEADER ================= -->
+<header class="mb-10">
+    <div class="flex items-center justify-between mb-6">
+        <!-- Text Logo -->
+        <div class="text-2xl font-bold text-blue-600">
+            HeroAnalyzer
+        </div>
+    </div>
+
+    <div class="text-center">
+        <h1 class="text-4xl font-bold text-slate-900">
+            Hero Section Analyzer
+        </h1>
+    </div>
+</header>
+
+<!-- ================= MODE SWITCH ================= -->
+<div class="flex justify-center gap-4 mb-8">
+    <button id="imageTab"
+        onclick="switchMode('image')"
+        class="px-6 py-3 rounded-xl font-semibold bg-blue-600 text-white">
+        Image Analysis
+    </button>
+
+    <button id="urlTab"
+        onclick="switchMode('url')"
+        class="px-6 py-3 rounded-xl font-semibold bg-white text-slate-700 border">
+        URL Analysis
+    </button>
+</div>
+
+<!-- ================= IMAGE INPUT ================= -->
+<div id="imageSection" class="bg-white rounded-2xl shadow p-8 mb-10">
+    <label class="block text-sm font-semibold mb-2">
+        Upload Hero Section Image
+    </label>
+    <input id="fileInput" type="file" accept="image/*" class="w-full text-sm">
+
+    <button onclick="runImageAnalysis()"
+        class="w-full mt-6 bg-blue-600 text-white font-bold py-4 rounded-xl hover:bg-blue-700 transition">
+        Analyze Image
+    </button>
+</div>
+
+<!-- ================= URL INPUT ================= -->
+<div id="urlSection" class="bg-white rounded-2xl shadow p-8 mb-10 hidden">
+    <label class="block text-sm font-semibold mb-2">
+        Enter Landing Page URL (Demo)
+    </label>
+    <input id="urlInput" type="text" placeholder="https://example.com"
+           class="w-full border rounded-lg p-3">
+
+    <button onclick="runUrlAnalysis()"
+        class="w-full mt-6 bg-blue-600 text-white font-bold py-4 rounded-xl hover:bg-blue-700 transition">
+        Analyze URL
+    </button>
+</div>
+
+<!-- Image Preview -->
+<img id="preview" class="hidden w-full rounded-xl mb-8">
+
+<!-- ================= RESULTS ================= -->
+<div id="results" class="hidden space-y-10">
+
+<!-- Overall Score -->
+<div class="bg-gradient-to-r from-blue-700 to-blue-900 text-white p-8 rounded-2xl text-center">
+    <p class="uppercase tracking-widest text-sm opacity-80">Overall Score</p>
+    <div id="overallScore" class="text-7xl font-black mt-2">0</div>
+</div>
+
+<!-- Metrics Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+
+    <div class="bg-white p-6 rounded-xl shadow border-t-4 border-blue-500">
+        <p class="font-semibold">Headline Size & Clarity</p>
+        <p class="text-sm text-slate-500">Score: <span id="hScore"></span>/10</p>
+        <p id="hText" class="text-sm mt-2"></p>
+    </div>
+
+    <div class="bg-white p-6 rounded-xl shadow border-t-4 border-indigo-500">
+        <p class="font-semibold">Subheading Readability</p>
+        <p class="text-sm text-slate-500">Score: <span id="sScore"></span>/10</p>
+        <p id="sText" class="text-sm mt-2"></p>
+    </div>
+
+    <div class="bg-white p-6 rounded-xl shadow border-t-4 border-green-500">
+        <p class="font-semibold">CTA Visibility</p>
+        <p class="text-sm text-slate-500">Score: <span id="cScore"></span>/10</p>
+        <p id="cText" class="text-sm mt-2"></p>
+    </div>
+
+    <div class="bg-white p-6 rounded-xl shadow border-t-4 border-purple-500">
+        <p class="font-semibold">Use of Images / Illustrations</p>
+        <p class="text-sm text-slate-500">Score: <span id="iScore"></span>/10</p>
+        <p id="iText" class="text-sm mt-2"></p>
+    </div>
+
+    <div class="bg-white p-6 rounded-xl shadow border-t-4 border-amber-500">
+        <p class="font-semibold">Above-the-Fold Clarity</p>
+        <p class="text-sm text-slate-500">Score: <span id="fScore"></span>/10</p>
+        <p id="fText" class="text-sm mt-2"></p>
+    </div>
+
+    <div class="bg-white p-6 rounded-xl shadow border-t-4 border-rose-500">
+        <p class="font-semibold">Spacing & Alignment</p>
+        <p class="text-sm text-slate-500">Score: <span id="spScore"></span>/10</p>
+        <p id="spText" class="text-sm mt-2"></p>
+    </div>
+
+</div>
+
+<!-- Recommendations -->
+<div class="bg-amber-50 border border-amber-200 p-8 rounded-2xl">
+    <h3 class="font-bold text-amber-900 mb-4">Key Recommendations</h3>
+    <ul id="winsList" class="list-disc ml-6 space-y-2"></ul>
+</div>
+
+</div>
+</div>
+
+<script>
+function switchMode(mode) {
+    imageSection.classList.toggle("hidden", mode !== "image");
+    urlSection.classList.toggle("hidden", mode !== "url");
+
+    imageTab.className = mode === "image"
+        ? "px-6 py-3 rounded-xl font-semibold bg-blue-600 text-white"
+        : "px-6 py-3 rounded-xl font-semibold bg-white text-slate-700 border";
+
+    urlTab.className = mode === "url"
+        ? "px-6 py-3 rounded-xl font-semibold bg-blue-600 text-white"
+        : "px-6 py-3 rounded-xl font-semibold bg-white text-slate-700 border";
+
+    results.classList.add("hidden");
+    preview.classList.add("hidden");
+}
+
+function runUrlAnalysis() {
+    const s = {h:7,s:7,c:8,i:7,f:8,sp:7};
+    hScore.innerText=s.h; sScore.innerText=s.s; cScore.innerText=s.c;
+    iScore.innerText=s.i; fScore.innerText=s.f; spScore.innerText=s.sp;
+
+    hText.innerText="Headline is clear but could highlight benefits more strongly.";
+    sText.innerText="Subheading supports the message but lacks emphasis.";
+    cText.innerText="CTA is visible but could use stronger urgency.";
+    iText.innerText="Hero imagery provides context but could be more focused.";
+    fText.innerText="Primary message is visible without scrolling.";
+    spText.innerText="Spacing is consistent but slightly dense in places.";
+
+    overallScore.innerText=((s.h+s.s+s.c+s.i+s.f+s.sp)/60*100).toFixed(0);
+
+    winsList.innerHTML=`
+        <li>Strengthen headline value proposition</li>
+        <li>Improve CTA urgency and contrast</li>
+        <li>Increase spacing around key elements</li>`;
+
+    results.classList.remove("hidden");
+}
+
+function runImageAnalysis() {
+    const file=fileInput.files[0];
+    if(!file) return alert("Upload an image.");
+
+    const img=new Image(), r=new FileReader();
+    r.onload=e=>img.src=e.target.result; r.readAsDataURL(file);
+
+    img.onload=()=>{
+        preview.src=img.src; preview.classList.remove("hidden");
+        const c=document.createElement("canvas"),x=c.getContext("2d");
+        c.width=img.width; c.height=img.height; x.drawImage(img,0,0);
+        const d=x.getImageData(0,0,c.width,c.height).data;
+        let b=0,v=0,p=d.length/4;
+        for(let i=0;i<d.length;i+=4){
+            const a=(d[i]+d[i+1]+d[i+2])/3;
+            b+=a; v+=Math.abs(a-128);
+        }
+        b/=p; v/=p;
+        const s={
+            h:b>150?8:6, s:v<55?8:6, c:v<60?9:6,
+            i:img.width>img.height?8:6, f:b>140?8:6, sp:v<50?8:6
+        };
+
+        hScore.innerText=s.h; sScore.innerText=s.s; cScore.innerText=s.c;
+        iScore.innerText=s.i; fScore.innerText=s.f; spScore.innerText=s.sp;
+
+        hText.innerText="Headline prominence inferred from contrast and brightness.";
+        sText.innerText="Subheading readability depends on visual noise.";
+        cText.innerText="CTA visibility inferred from separation and clarity.";
+        iText.innerText="Hero image supports layout and attention flow.";
+        fText.innerText="Above-the-fold area appears scannable.";
+        spText.innerText="Spacing inferred from visual consistency.";
+
+        overallScore.innerText=((s.h+s.s+s.c+s.i+s.f+s.sp)/60*100).toFixed(0);
+
+        winsList.innerHTML=`
+            <li>Increase headline contrast or size</li>
+            <li>Reduce background complexity near CTA</li>
+            <li>Maintain consistent spacing across hero</li>`;
+
+        results.classList.remove("hidden");
+    };
+}
+</script>
+
+</body>
+</html>
